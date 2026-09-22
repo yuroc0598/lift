@@ -1,4 +1,4 @@
-import type { ExerciseLog } from './types'
+import type { ExerciseDefinition, ExerciseLog } from './types'
 
 export const DATE_FORMAT = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 export const TIME_FORMAT = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
@@ -19,4 +19,8 @@ export function exerciseScheme(exercise: ExerciseLog): string {
   const same = exercise.sets.every((set) => set.minReps === exercise.sets[0].minReps && set.maxReps === exercise.sets[0].maxReps)
   if (same) return prescriptionLabel(exercise.sets.length, exercise.sets[0].minReps, exercise.sets[0].maxReps)
   return exercise.sets.map((set) => `${set.minReps}${set.plusSet ? '+' : ''}`).join(' / ')
+}
+
+export function movementClass(category?: ExerciseDefinition['category']): string {
+  return `movement-${category ?? 'default'}`
 }

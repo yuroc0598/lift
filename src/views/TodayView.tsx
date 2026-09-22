@@ -3,7 +3,7 @@ import { ArrowUpRight, CalendarCheck2, CalendarDays, ChevronDown, Layers3 } from
 import { allPrograms, EXERCISES, previewNextWorkout } from '../program'
 import { completedSetCount, displayWeight } from '../lifting'
 import type { AppState } from '../types'
-import { DATE_FORMAT, exerciseScheme } from '../ui'
+import { DATE_FORMAT, exerciseScheme, movementClass } from '../ui'
 import { displayVolume, sessionVolumeLb } from '../volume'
 
 export default function TodayView({ state, onStart }: { state: AppState; onStart: (workoutIndex: number) => void }) {
@@ -46,7 +46,7 @@ export default function TodayView({ state, onStart }: { state: AppState; onStart
           {exercises.slice(0, 4).map((exercise, index) => {
             const topWeight = exercise.sets.reduce<number | null>((top, set) => set.weightLb == null ? top : Math.max(top ?? 0, set.weightLb), null)
             const definition = EXERCISES[exercise.exerciseId]
-            return <div className="preview-row" key={exercise.logId}><span className="preview-index">{String(index + 1).padStart(2, '0')}</span><div><span>{exercise.name}</span><small>{definition?.category ?? 'strength'}</small></div><strong>{exerciseScheme(exercise)}{topWeight != null && definition?.weightMode !== 'none' ? <small>up to {displayWeight(topWeight, state.settings.unit)}</small> : null}</strong></div>
+            return <div className={`preview-row ${movementClass(definition?.category)}`} key={exercise.logId}><span className="preview-index">{String(index + 1).padStart(2, '0')}</span><div><span>{exercise.name}</span><small>{definition?.category ?? 'strength'}</small></div><strong>{exerciseScheme(exercise)}{topWeight != null && definition?.weightMode !== 'none' ? <small>up to {displayWeight(topWeight, state.settings.unit)}</small> : null}</strong></div>
           })}
           {exercises.length > 4 && <div className="preview-more">+ {exercises.length - 4} accessories</div>}
         </div>

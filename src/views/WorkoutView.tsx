@@ -3,7 +3,7 @@ import { ChevronDown, CircleCheck, Download, RotateCcw, ShieldCheck, TimerReset 
 import { calculatePlates, completedSetCount, displayWeight, lbToInputWeight, MAX_SUPPORTED_WEIGHT_LB, maximumInputWeight, parseWeightInput, roundToIncrement, warmupSets as buildWarmupSets } from '../lifting'
 import { EXERCISES } from '../program'
 import type { AppState, ExerciseLog, SetLog, WorkoutSession } from '../types'
-import { exerciseScheme, formatDuration } from '../ui'
+import { exerciseScheme, formatDuration, movementClass } from '../ui'
 
 export default function WorkoutView({ session, settings, restTimerEnd, saveStatus, resumed, onUpdate, onStartRest, onDismissRest, onBackup, onFinish, onCancel }: {
   session: WorkoutSession
@@ -128,7 +128,7 @@ function ExerciseCard({ index, isNext, exercise, unit, barWeight, plates, onUpda
   })
 
   return (
-    <article id={`exercise-${exercise.logId}`} className={['exercise-card', exercise.skipped ? 'skipped' : '', workingSetsComplete ? 'is-complete' : '', !exercise.skipped && !expanded ? 'collapsed' : ''].filter(Boolean).join(' ')}>
+    <article id={`exercise-${exercise.logId}`} className={['exercise-card', movementClass(definition?.category), exercise.skipped ? 'skipped' : '', workingSetsComplete ? 'is-complete' : '', isNext ? 'is-next' : '', !exercise.skipped && !expanded ? 'collapsed' : ''].filter(Boolean).join(' ')}>
       <div className="exercise-heading">
         <div><span className={`category-dot ${definition?.category ?? 'pull'}`} /><span className="exercise-order">{String(index).padStart(2, '0')}</span><h2>{exercise.name}</h2><p>{exerciseScheme(exercise)} · target RPE {exercise.targetRpe}</p></div>
         <div className="exercise-actions">

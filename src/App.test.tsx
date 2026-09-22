@@ -23,6 +23,19 @@ describe('app workflow', () => {
     expect(screen.getByText(/1\/22 work/)).toBeInTheDocument()
   })
 
+  it('keeps movement colors consistent from the session preview into the workout', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByRole('heading', { name: 'Competition' })
+
+    expect(screen.getByText('Back Squat').closest('.preview-row')).toHaveClass('movement-squat')
+    expect(screen.getByText('Competition Bench Press').closest('.preview-row')).toHaveClass('movement-bench')
+
+    await user.click(screen.getByRole('button', { name: /start workout/i }))
+    expect((await screen.findByRole('heading', { name: 'Back Squat' })).closest('.exercise-card')).toHaveClass('movement-squat')
+    expect(screen.getByRole('heading', { name: 'Competition Bench Press' }).closest('.exercise-card')).toHaveClass('movement-bench')
+  })
+
   it('restores an unfinished workout at the next incomplete set', async () => {
     const user = userEvent.setup()
     const firstRender = render(<App />)
