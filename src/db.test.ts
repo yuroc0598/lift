@@ -13,6 +13,47 @@ describe('IndexedDB storage', () => {
     expect(state.programStates['personal-powerlifting'].progress.deadlift.workingWeightLb).toBe(225)
   })
 
+  it.each([
+    ['a newer schema', { schemaVersion: 3, history: [{ id: 'irreplaceable-workout' }] }],
+    ['a missing schema', { history: [{ id: 'irreplaceable-workout' }] }],
+    ['a null record', null],
+    ['a primitive record', 'unreadable log'],
+    ['an array record', []],
+  ])('rejects %s without replacing it with defaults', async (_name, stored) => {
+    await saveState(stored as unknown as ReturnType<typeof createInitialState>)
+
+    await expect(loadState()).rejects.toThrow('The saved Lift data format is not supported.')
+
+    // Read the canonical record directly: neither normalization nor draft recovery
+    // should modify an existing value that this app cannot understand.
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('lift-local', 1)
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    try {
+      const actual = await new Promise<unknown>((resolve, reject) => {
+        const request = db.transaction('app-state', 'readonly').objectStore('app-state').get('primary')
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+      expect(actual).toEqual(stored)
+    } finally {
+      db.close()
+    }
+  })
+
+  it('leaves the recovery draft untouched when the canonical format is unsupported', async () => {
+    const draft = createInitialState()
+    draft.activeSession = createWorkout(draft)
+    persistActiveDraft(draft)
+    const savedDraft = localStorage.getItem('lift-active-session-draft')
+    await saveState({ schemaVersion: 3 } as unknown as ReturnType<typeof createInitialState>)
+
+    await expect(loadState()).rejects.toThrow('The saved Lift data format is not supported.')
+    expect(localStorage.getItem('lift-active-session-draft')).toBe(savedDraft)
+  })
+
   it('persists and restores workout state', async () => {
     const state = createInitialState()
     state.programStates['personal-powerlifting'].nextWorkoutIndex = 2
