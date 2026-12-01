@@ -135,7 +135,11 @@ export async function loadState(): Promise<AppState> {
     request.onerror = () => reject(request.error)
   })
   db.close()
-  return restoreActiveDraft(normalizeStoredState(stored) ?? createInitialState())
+  // Only an absent record is a new install. Returning defaults for an existing
+  // unsupported record would let App's autosave overwrite the user's only copy.
+  const state = stored === undefined ? createInitialState() : normalizeStoredState(stored)
+  if (!state) throw new Error('The saved Lift data format is not supported.')
+  return restoreActiveDraft(state)
 }
 
 function migrateVersionOne(stored: Record<string, unknown>, initial: AppState): AppState {
